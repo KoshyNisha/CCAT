@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../main.dart' show SiteFooter, SiteHeader;
+import '../data/news_items.dart';
 import '../theme/app_theme.dart';
 import '../widgets/arrow_link.dart';
 import '../widgets/content_width.dart';
@@ -22,53 +23,6 @@ const _heroSlides = [
         'institutions) to take meaningful action toward a just and '
         'ecologically safe future.',
     linkText: 'Powered by Creative Migration.',
-  ),
-];
-
-class UpdatePost {
-  const UpdatePost({
-    required this.category,
-    required this.date,
-    required this.title,
-    required this.excerpt,
-    required this.image,
-  });
-
-  final String category;
-  final String date;
-  final String title;
-  final String excerpt;
-  final ImageProvider image;
-}
-
-// Sample posts from the design, until /wp-json/wp/v2/posts is wired up.
-const _latestUpdates = [
-  UpdatePost(
-    category: 'Announcement',
-    date: 'Feb 12, 2026',
-    title: 'CCAT Launches 2026 Southeast Asia Regional Initiative',
-    excerpt:
-        'Expanding our collaborative network to foster eco-centric creative '
-        'practices and regional policy engagement across SEA.',
-    image: _placeholderPhoto,
-  ),
-  UpdatePost(
-    category: 'Insights',
-    date: 'Jan 28, 2026',
-    title: 'Localizing Climate Action in Thai Cultural Institutions',
-    excerpt:
-        'How Thai art centers and creative hubs are integrating sustainable '
-        'operational strategies into their programming.',
-    image: _placeholderPhoto,
-  ),
-  UpdatePost(
-    category: 'Community',
-    date: 'Jan 15, 2026',
-    title: 'Recap: Creative Climate Action Toolkit Workshop',
-    excerpt:
-        'Highlights and key takeaways from our collaborative workshop with '
-        'Bangkok-based creative professionals.',
-    image: _placeholderPhoto,
   ),
 ];
 
@@ -355,7 +309,7 @@ class _LatestUpdatesSection extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final (i, post) in _latestUpdates.indexed) ...[
+                  for (final (i, post) in latestUpdates.indexed) ...[
                     if (i > 0) const SizedBox(width: 40),
                     Expanded(child: _UpdateCard(post: post, fillsHeight: true)),
                   ],
@@ -365,7 +319,7 @@ class _LatestUpdatesSection extends StatelessWidget {
           else
             Column(
               children: [
-                for (final (i, post) in _latestUpdates.indexed) ...[
+                for (final (i, post) in latestUpdates.indexed) ...[
                   if (i > 0) const SizedBox(height: 24),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 560),
