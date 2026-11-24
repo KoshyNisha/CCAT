@@ -437,7 +437,9 @@ class _NewsGrid extends StatelessWidget {
         final cardWidth =
             (constraints.maxWidth - (columns - 1) * gap) / columns;
         final textScale = MediaQuery.textScalerOf(context).scale(1);
-        final cardHeight = (cardWidth / 1.9 + 310) * textScale;
+        // Leave enough room for wrapped titles and excerpts at phone widths,
+        // including the larger text scale used by accessibility settings.
+        final cardHeight = (cardWidth / 1.9 + 530) * textScale;
 
         return Wrap(
           alignment: WrapAlignment.center,
