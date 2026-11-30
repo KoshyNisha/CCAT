@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'about_page.dart';
+import 'contact_page.dart';
 import 'events_page.dart';
 import 'event_highlight_page.dart';
+import 'news_page.dart';
 import 'pages/home_page.dart';
 
 void main() {
@@ -71,7 +73,8 @@ class _MainScreenState extends State<MainScreen>
     if (index != _currentIndex) _tabSwitch.forward(from: 0);
     setState(() {
       _currentIndex = index;
-      _selectedEvent = null; // ALWAYS reset event detail view when clicking tabs or CCAT logo
+      _selectedEvent =
+          null; // ALWAYS reset event detail view when clicking tabs or CCAT logo
     });
   }
 
@@ -127,10 +130,7 @@ class _MainScreenState extends State<MainScreen>
         opacity: _tabFade,
         child: SlideTransition(
           position: _tabRise,
-          child: IndexedStack(
-            index: _currentIndex,
-            children: pages,
-          ),
+          child: IndexedStack(index: _currentIndex, children: pages),
         ),
       ),
     );
@@ -166,7 +166,9 @@ class _ResourcesPageState extends State<ResourcesPage> {
           initialIsEnglish: widget.isEnglish,
           onTabSelected: (index) {
             Navigator.of(context).pop();
-            context.findAncestorStateOfType<_MainScreenState>()?._navigateToTab(index);
+            context.findAncestorStateOfType<_MainScreenState>()?._navigateToTab(
+              index,
+            );
           },
         ),
       ),
@@ -272,88 +274,6 @@ class _ResourcesPageState extends State<ResourcesPage> {
 }
 
 // ============================================================================
-// 2. NEWS PAGE PLACEHOLDER
-// ============================================================================
-
-class NewsPage extends StatelessWidget {
-  const NewsPage({
-    required this.isEnglish,
-    required this.onLanguageChanged,
-    super.key,
-  });
-
-  final bool isEnglish;
-  final ValueChanged<bool> onLanguageChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            SiteHeader(
-              isEnglish: isEnglish,
-              onLanguageSelected: onLanguageChanged,
-              currentIndex: 1,
-            ),
-            const Expanded(
-              child: Center(
-                child: Text(
-                  'News Page Content Coming Soon',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500),
-                ),
-              ),
-            ),
-            const SiteFooter(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ============================================================================
-// 3. CONTACT PAGE PLACEHOLDER
-// ============================================================================
-
-class ContactPage extends StatelessWidget {
-  const ContactPage({
-    required this.isEnglish,
-    required this.onLanguageChanged,
-    super.key,
-  });
-
-  final bool isEnglish;
-  final ValueChanged<bool> onLanguageChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            SiteHeader(
-              isEnglish: isEnglish,
-              onLanguageSelected: onLanguageChanged,
-              currentIndex: 4,
-            ),
-            const Expanded(
-              child: Center(
-                child: Text(
-                  'Contact Page Content Coming Soon',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500),
-                ),
-              ),
-            ),
-            const SiteFooter(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ============================================================================
 // SHARED COMPONENTS (Header, Footer, LanguageToggle, etc.)
 // ============================================================================
 
@@ -381,7 +301,9 @@ class SiteHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final narrow = MediaQuery.sizeOf(context).width < 900;
+    final width = MediaQuery.sizeOf(context).width;
+    final narrow = width < 1100;
+    final compactDesktop = width < 1600;
 
     return Container(
       height: 72,
@@ -389,7 +311,9 @@ class SiteHeader extends StatelessWidget {
         border: Border(bottom: BorderSide(color: CcatColors.border)),
       ),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: narrow ? 24 : 56),
+        padding: EdgeInsets.symmetric(
+          horizontal: narrow ? 24 : (compactDesktop ? 40 : 56),
+        ),
         child: Row(
           children: [
             // Clickable CCAT Branding with Hover Pointer -> Navigates to Index 0 (Home)
@@ -400,29 +324,62 @@ class SiteHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 hoverColor: CcatColors.coral.withValues(alpha: 0.08),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 4,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
+                      Text(
                         'CCAT',
                         style: TextStyle(
                           color: CcatColors.textPrimary,
-                          fontSize: 26,
+                          fontSize: narrow ? 22 : 26,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -1.3,
                         ),
                       ),
-                      const SizedBox(width: 18),
+                      SizedBox(width: narrow ? 12 : 18),
                       Container(width: 1, height: 20, color: CcatColors.border),
-                      const SizedBox(width: 18),
-                      if (!narrow)
+                      SizedBox(width: narrow ? 12 : 18),
+                      if (!narrow && !compactDesktop)
                         const Text(
                           'Creatives for Climate Action Thailand',
                           style: TextStyle(
                             color: CcatColors.textPrimary,
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
+                          ),
+                        )
+                      else if (!narrow)
+                        SizedBox(
+                          width: width < 1400 ? 180 : 260,
+                          child: Text(
+                            'Creatives for Climate Action Thailand',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: CcatColors.textPrimary,
+                              fontSize: width < 1400 ? 11 : 12,
+                              height: 1.15,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        )
+                      else if (width >= 430)
+                        SizedBox(
+                          width: (width - 325).clamp(0.0, 128.0),
+                          child: const Text(
+                            'Creatives for\nClimate Action - Thailand',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: CcatColors.textPrimary,
+                              fontSize: 9.5,
+                              height: 1.15,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                     ],
@@ -435,17 +392,29 @@ class SiteHeader extends StatelessWidget {
               DesktopNavigation(
                 currentIndex: currentIndex,
                 onTabSelected: onTabSelected,
+                compact: compactDesktop,
               ),
-            if (narrow)
+            if (narrow) ...[
+              LanguageToggle(
+                isEnglish: isEnglish,
+                onLanguageSelected: onLanguageSelected,
+              ),
+              const SizedBox(width: 4),
               IconButton(
-                icon: const Icon(Icons.menu_rounded, color: CcatColors.textPrimary),
+                tooltip: 'Open navigation',
+                icon: const Icon(
+                  Icons.menu_rounded,
+                  color: CcatColors.textPrimary,
+                ),
                 onPressed: () => _showNavigationDrawer(context),
               ),
-            const SizedBox(width: 18),
-            LanguageToggle(
-              isEnglish: isEnglish,
-              onLanguageSelected: onLanguageSelected,
-            ),
+            ] else ...[
+              const SizedBox(width: 18),
+              LanguageToggle(
+                isEnglish: isEnglish,
+                onLanguageSelected: onLanguageSelected,
+              ),
+            ],
           ],
         ),
       ),
@@ -454,50 +423,139 @@ class SiteHeader extends StatelessWidget {
 
   void _showNavigationDrawer(BuildContext context) {
     final mainScreen = context.findAncestorStateOfType<_MainScreenState>();
-    showModalBottomSheet(
+    showGeneralDialog<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: CcatColors.background,
-      builder: (context) {
-        const entries = ['About', 'News', 'Events', 'Resources', 'Contact'];
-        const tabIndices = [5, 1, 2, 3, 4];
-        return SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
+      barrierDismissible: true,
+      barrierLabel: 'Close navigation',
+      barrierColor: CcatColors.background,
+      transitionDuration: const Duration(milliseconds: 180),
+      pageBuilder: (dialogContext, animation, secondaryAnimation) {
+        return _MobileNavigationOverlay(
+          currentIndex: currentIndex,
+          isEnglish: isEnglish,
+          onLanguageSelected: onLanguageSelected,
+          onClose: () => Navigator.of(dialogContext).pop(),
+          onTabSelected: (index) {
+            Navigator.of(dialogContext).pop();
+            if (onTabSelected != null) {
+              onTabSelected!(index);
+            } else {
+              mainScreen?._navigateToTab(index);
+            }
+          },
+        );
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) =>
+          FadeTransition(opacity: animation, child: child),
+    );
+  }
+}
+
+class _MobileNavigationOverlay extends StatelessWidget {
+  const _MobileNavigationOverlay({
+    required this.currentIndex,
+    required this.isEnglish,
+    required this.onLanguageSelected,
+    required this.onClose,
+    required this.onTabSelected,
+  });
+
+  final int currentIndex;
+  final bool isEnglish;
+  final ValueChanged<bool> onLanguageSelected;
+  final VoidCallback onClose;
+  final ValueChanged<int> onTabSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    const entries = ['About', 'News', 'Events', 'Resources', 'Contact'];
+    const tabIndices = [5, 1, 2, 3, 4];
+
+    return Material(
+      color: CcatColors.background,
+      child: SafeArea(
+        child: Column(
+          children: [
+            Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: IconButton.filledTonal(
+                  tooltip: 'Close navigation',
+                  onPressed: onClose,
+                  style: IconButton.styleFrom(
+                    backgroundColor: CcatColors.surface,
+                    foregroundColor: CcatColors.textPrimary,
+                    fixedSize: const Size(56, 56),
+                  ),
+                  icon: const Icon(Icons.close_rounded, size: 28),
+                ),
+              ),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (var i = 0; i < entries.length; i++)
+                          Semantics(
+                            button: true,
+                            selected: tabIndices[i] == currentIndex,
+                            child: TextButton(
+                              onPressed: () => onTabSelected(tabIndices[i]),
+                              style: TextButton.styleFrom(
+                                foregroundColor: tabIndices[i] == currentIndex
+                                    ? CcatColors.coral
+                                    : CcatColors.textPrimary,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 18,
+                                  horizontal: 28,
+                                ),
+                                minimumSize: const Size(160, 64),
+                                textStyle: const TextStyle(
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              child: Text(entries[i]),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const Divider(height: 1, color: CcatColors.surface),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 28),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Menu',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 16),
-                  for (int i = 0; i < entries.length; i++)
-                    ListTile(
-                      title: Text(
-                        entries[i],
-                        style: TextStyle(
-                          fontWeight: tabIndices[i] == currentIndex ? FontWeight.w800 : FontWeight.w500,
-                          color: tabIndices[i] == currentIndex ? CcatColors.green : CcatColors.textPrimary,
-                        ),
-                      ),
-                      onTap: () {
-                        Navigator.pop(context);
-                        if (onTabSelected != null) {
-                          onTabSelected!(tabIndices[i]);
-                        } else {
-                          mainScreen?._navigateToTab(tabIndices[i]);
-                        }
-                      },
+                    'Language Preference',
+                    style: TextStyle(
+                      color: CcatColors.textMuted,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
                     ),
+                  ),
+                  const SizedBox(height: 18),
+                  LanguageToggle(
+                    isEnglish: isEnglish,
+                    onLanguageSelected: onLanguageSelected,
+                    expanded: true,
+                  ),
                 ],
               ),
             ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
   }
 }
@@ -506,11 +564,13 @@ class DesktopNavigation extends StatelessWidget {
   const DesktopNavigation({
     required this.currentIndex,
     this.onTabSelected,
+    this.compact = false,
     super.key,
   });
 
   final int currentIndex;
   final ValueChanged<int>? onTabSelected;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -520,21 +580,27 @@ class DesktopNavigation extends StatelessWidget {
       children: [
         for (int i = 0; i < entries.length; i++)
           Padding(
-            padding: const EdgeInsets.only(left: 28),
+            padding: EdgeInsets.only(left: compact ? 16 : 28),
             child: InkWell(
               onTap: () {
                 if (onTabSelected != null) {
                   onTabSelected!(tabIndices[i]);
                 } else {
-                  context.findAncestorStateOfType<_MainScreenState>()?._navigateToTab(tabIndices[i]);
+                  context
+                      .findAncestorStateOfType<_MainScreenState>()
+                      ?._navigateToTab(tabIndices[i]);
                 }
               },
               child: Text(
                 entries[i],
                 style: TextStyle(
-                  color: tabIndices[i] == currentIndex ? CcatColors.green : CcatColors.textMuted,
-                  fontSize: 14,
-                  fontWeight: tabIndices[i] == currentIndex ? FontWeight.w700 : FontWeight.w500,
+                  color: tabIndices[i] == currentIndex
+                      ? CcatColors.green
+                      : CcatColors.textMuted,
+                  fontSize: compact ? 12 : 14,
+                  fontWeight: tabIndices[i] == currentIndex
+                      ? FontWeight.w700
+                      : FontWeight.w500,
                 ),
               ),
             ),
@@ -548,11 +614,13 @@ class LanguageToggle extends StatelessWidget {
   const LanguageToggle({
     required this.isEnglish,
     required this.onLanguageSelected,
+    this.expanded = false,
     super.key,
   });
 
   final bool isEnglish;
   final ValueChanged<bool> onLanguageSelected;
+  final bool expanded;
 
   @override
   Widget build(BuildContext context) {
@@ -570,12 +638,16 @@ class LanguageToggle extends StatelessWidget {
           children: [
             _LanguageOption(
               label: 'EN',
+              expandedLabel: 'English',
               selected: isEnglish,
+              expanded: expanded,
               onTap: () => onLanguageSelected(true),
             ),
             _LanguageOption(
               label: 'TH',
+              expandedLabel: 'ไทย (TH)',
               selected: !isEnglish,
+              expanded: expanded,
               onTap: () => onLanguageSelected(false),
             ),
           ],
@@ -588,12 +660,16 @@ class LanguageToggle extends StatelessWidget {
 class _LanguageOption extends StatelessWidget {
   const _LanguageOption({
     required this.label,
+    required this.expandedLabel,
     required this.selected,
+    required this.expanded,
     required this.onTap,
   });
 
   final String label;
+  final String expandedLabel;
   final bool selected;
+  final bool expanded;
   final VoidCallback onTap;
 
   @override
@@ -601,22 +677,25 @@ class _LanguageOption extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: 'Switch language to $label',
+      label: 'Switch language to ${expanded ? expandedLabel : label}',
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: EdgeInsets.symmetric(
+            horizontal: expanded ? 22 : 12,
+            vertical: expanded ? 12 : 6,
+          ),
           decoration: BoxDecoration(
             color: selected ? CcatColors.coral : Colors.transparent,
             borderRadius: BorderRadius.circular(18),
           ),
           child: Text(
-            label,
+            expanded ? expandedLabel : label,
             style: TextStyle(
               color: selected ? Colors.white : CcatColors.textMuted,
-              fontSize: 12,
+              fontSize: expanded ? 17 : 12,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -699,7 +778,9 @@ class ResourceFilters extends StatelessWidget {
               backgroundColor: Colors.transparent,
               selectedColor: CcatColors.selectedChip,
               labelStyle: TextStyle(
-                color: selected == filter ? CcatColors.textPrimary : filter.accent,
+                color: selected == filter
+                    ? CcatColors.textPrimary
+                    : filter.accent,
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
               ),
@@ -875,7 +956,10 @@ class ResourceVisual extends StatelessWidget {
               alignment: Alignment.bottomLeft,
               child: Container(
                 color: CcatColors.textPrimary,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
                 child: Text(
                   item.visualLabel,
                   style: const TextStyle(
@@ -1004,7 +1088,7 @@ class SiteFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final narrow = MediaQuery.sizeOf(context).width < 700;
+    final narrow = MediaQuery.sizeOf(context).width < 820;
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
@@ -1031,10 +1115,7 @@ class SiteFooter extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildBrandBlock(),
-                  _buildDonateButton(),
-                ],
+                children: [_buildBrandBlock(), _buildDonateButton()],
               ),
             const SizedBox(height: 32),
             const Divider(color: CcatColors.border),
@@ -1065,14 +1146,11 @@ class SiteFooter extends StatelessWidget {
         const SizedBox(height: 8),
         const Text(
           'A project by Creative Migration',
-          style: TextStyle(
-            color: CcatColors.textMuted,
-            fontSize: 12,
-          ),
+          style: TextStyle(color: CcatColors.textMuted, fontSize: 12),
         ),
         const SizedBox(height: 14),
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
+          runSpacing: 12,
           children: const [
             FooterLink(
               'Instagram',
@@ -1126,11 +1204,7 @@ class FooterLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Text(
       label,
-      style: TextStyle(
-        color: color,
-        fontSize: 12,
-        fontWeight: FontWeight.w700,
-      ),
+      style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700),
     );
     return Padding(
       padding: const EdgeInsets.only(right: 18),
@@ -1309,11 +1383,7 @@ class VideoHighlight extends StatelessWidget {
 }
 
 class HighlightHero extends StatelessWidget {
-  const HighlightHero({
-    required this.item,
-    required this.isVideo,
-    super.key,
-  });
+  const HighlightHero({required this.item, required this.isVideo, super.key});
 
   final ResourceItem item;
   final bool isVideo;
@@ -1478,7 +1548,9 @@ class HighlightIntro extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            item.type == ResourceType.publication ? 'PDF RESOURCE' : 'VIDEO RESOURCE',
+            item.type == ResourceType.publication
+                ? 'PDF RESOURCE'
+                : 'VIDEO RESOURCE',
             style: TextStyle(
               color: item.accent,
               fontSize: 12,
