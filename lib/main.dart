@@ -108,6 +108,7 @@ class _MainScreenState extends State<MainScreen>
       NewsPage(
         isEnglish: _isEnglish,
         onLanguageChanged: (val) => setState(() => _isEnglish = val),
+        onTabSelected: _navigateToTab,
       ),
       _buildEventsTab(),
       ResourcesPage(

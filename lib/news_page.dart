@@ -49,11 +49,13 @@ class NewsPage extends StatefulWidget {
   const NewsPage({
     required this.isEnglish,
     required this.onLanguageChanged,
+    this.onTabSelected,
     super.key,
   });
 
   final bool isEnglish;
   final ValueChanged<bool> onLanguageChanged;
+  final ValueChanged<int>? onTabSelected;
 
   @override
   State<NewsPage> createState() => _NewsPageState();
@@ -100,6 +102,10 @@ class _NewsPageState extends State<NewsPage> {
               isEnglish: widget.isEnglish,
               onLanguageSelected: widget.onLanguageChanged,
               currentIndex: 1,
+              onTabSelected: (index) {
+                if (index == 1) _backToNews();
+                widget.onTabSelected?.call(index);
+              },
             ),
             Expanded(
               child: SingleChildScrollView(
