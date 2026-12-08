@@ -24,6 +24,7 @@ class _EventsPageState extends State<EventsPage> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isNarrow = screenWidth < 760;
+    final isSmallPhone = screenWidth < 400;
 
     final filteredEvents = eventItems.where((item) {
       switch (selectedFilter) {
@@ -32,11 +33,11 @@ class _EventsPageState extends State<EventsPage> {
         case EventFilter.activeNow:
           return item.status == EventStatus.activeNow;
         case EventFilter.pastEvents:
-          return item.status == EventStatus.past && item.accent != CcatColors.gold;
+          return item.status == EventStatus.past &&
+              item.accent != CcatColors.gold;
         case EventFilter.archive:
           return item.accent == CcatColors.gold;
         case EventFilter.all:
-        default:
           return true;
       }
     }).toList();
@@ -66,15 +67,15 @@ class _EventsPageState extends State<EventsPage> {
                         constraints: const BoxConstraints(maxWidth: 1600),
                         child: Padding(
                           padding: EdgeInsets.fromLTRB(
-                            isNarrow ? 24 : 56,
-                            isNarrow ? 64 : 96,
-                            isNarrow ? 24 : 56,
+                            isSmallPhone ? 16 : (isNarrow ? 24 : 56),
+                            isNarrow ? 36 : 96,
+                            isSmallPhone ? 16 : (isNarrow ? 24 : 56),
                             0,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const PageIntroduction(),
+                              PageIntroduction(isNarrow: isNarrow),
                               const SizedBox(height: 34),
                               EventFilters(
                                 selected: selectedFilter,
@@ -88,7 +89,10 @@ class _EventsPageState extends State<EventsPage> {
                                 FeaturedEventCard(
                                   item: featuredEvent,
                                   isNarrow: isNarrow,
-                                  onSelect: () => widget.onEventSelected?.call(featuredEvent),
+                                  isSmallPhone: isSmallPhone,
+                                  onSelect: () => widget.onEventSelected?.call(
+                                    featuredEvent,
+                                  ),
                                 ),
                                 const SizedBox(height: 32),
                               ],
@@ -118,7 +122,9 @@ class _EventsPageState extends State<EventsPage> {
 }
 
 class PageIntroduction extends StatelessWidget {
-  const PageIntroduction({super.key});
+  const PageIntroduction({required this.isNarrow, super.key});
+
+  final bool isNarrow;
 
   @override
   Widget build(BuildContext context) {
@@ -138,11 +144,11 @@ class PageIntroduction extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          const Text(
-            'Events & Gatherings',
-            style: TextStyle(
+          Text(
+              'Events & Gatherings',
+              style: TextStyle(
               color: CcatColors.textPrimary,
-              fontSize: 48,
+              fontSize: isNarrow ? 34 : 48,
               height: 1.05,
               fontWeight: FontWeight.w400,
               letterSpacing: -2.2,
@@ -201,7 +207,10 @@ class EventFilters extends StatelessWidget {
                 ),
                 side: WidgetStateProperty.resolveWith((states) {
                   if (states.contains(WidgetState.disabled)) {
-                    return BorderSide(color: accentColor.withValues(alpha: 0.3), width: 1.5);
+                    return BorderSide(
+                      color: accentColor.withValues(alpha: 0.3),
+                      width: 1.5,
+                    );
                   }
                   return BorderSide(color: accentColor, width: 1.5);
                 }),
@@ -250,12 +259,14 @@ class FeaturedEventCard extends StatelessWidget {
   const FeaturedEventCard({
     required this.item,
     required this.isNarrow,
+    required this.isSmallPhone,
     this.onSelect,
     super.key,
   });
 
   final EventItem item;
   final bool isNarrow;
+  final bool isSmallPhone;
   final VoidCallback? onSelect;
 
   @override
@@ -275,7 +286,7 @@ class FeaturedEventCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
-                    height: 240,
+                    height: isSmallPhone ? 170 : 240,
                     child: VisualBanner(item: item),
                   ),
                   _buildCardContent(padding: const EdgeInsets.all(28)),
@@ -285,14 +296,11 @@ class FeaturedEventCard extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      flex: 5,
-                      child: VisualBanner(item: item),
-                    ),
+                    Expanded(flex: 5, child: VisualBanner(item: item)),
                     Expanded(
                       flex: 6,
                       child: _buildCardContent(
-                        padding: const EdgeInsets.all(48),
+                        padding: EdgeInsets.all(isNarrow ? 24 : 48),
                       ),
                     ),
                   ],
@@ -352,7 +360,9 @@ class FeaturedEventCard extends StatelessWidget {
               onPressed: onSelect,
               style: ElevatedButton.styleFrom(
                 backgroundColor: item.accent,
-                foregroundColor: (item.accent == CcatColors.gold || item.accent == CcatColors.green)
+                foregroundColor:
+                    (item.accent == CcatColors.gold ||
+                        item.accent == CcatColors.green)
                     ? CcatColors.textPrimary
                     : Colors.white,
                 padding: const EdgeInsets.symmetric(
@@ -400,6 +410,7 @@ class EventGrid extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 24),
               child: EventCard(
                 item: item,
+                isNarrow: isNarrow,
                 onSelect: () => onEventSelected?.call(item),
               ),
             ),
@@ -409,12 +420,7 @@ class EventGrid extends StatelessWidget {
 
     final rows = <List<EventItem>>[];
     for (var i = 0; i < items.length; i += 2) {
-      rows.add(
-        items.sublist(
-          i,
-          i + 2 > items.length ? items.length : i + 2,
-        ),
-      );
+      rows.add(items.sublist(i, i + 2 > items.length ? items.length : i + 2));
     }
 
     return Column(
@@ -429,6 +435,7 @@ class EventGrid extends StatelessWidget {
                   Expanded(
                     child: EventCard(
                       item: rowItems[0],
+                      isNarrow: isNarrow,
                       onSelect: () => onEventSelected?.call(rowItems[0]),
                     ),
                   ),
@@ -437,6 +444,7 @@ class EventGrid extends StatelessWidget {
                     child: rowItems.length > 1
                         ? EventCard(
                             item: rowItems[1],
+                            isNarrow: isNarrow,
                             onSelect: () => onEventSelected?.call(rowItems[1]),
                           )
                         : const SizedBox.shrink(),
@@ -453,11 +461,13 @@ class EventGrid extends StatelessWidget {
 class EventCard extends StatelessWidget {
   const EventCard({
     required this.item,
+    required this.isNarrow,
     this.onSelect,
     super.key,
   });
 
   final EventItem item;
+  final bool isNarrow;
   final VoidCallback? onSelect;
 
   @override
@@ -476,12 +486,11 @@ class EventCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: 220,
+              height: isNarrow ? 180 : 220,
               child: VisualBanner(item: item),
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(28),
+            Padding(
+                padding: EdgeInsets.all(isNarrow ? 18 : 28),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -494,7 +503,10 @@ class EventCard extends StatelessWidget {
                           runSpacing: 8,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            StatusBadge(status: item.status, accent: item.accent),
+                            StatusBadge(
+                              status: item.status,
+                              accent: item.accent,
+                            ),
                             if (item.dateText != null)
                               Text(
                                 item.dateText!,
@@ -568,7 +580,6 @@ class EventCard extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -588,10 +599,7 @@ class VisualBanner extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            item.accent.withValues(alpha: .9),
-            CcatColors.visualShade,
-          ],
+          colors: [item.accent.withValues(alpha: .9), CcatColors.visualShade],
         ),
       ),
       child: Padding(

@@ -148,17 +148,17 @@ class _ContactIntroduction extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 48),
-        const _ContactPerson(
-          name: 'Lidia Vajda',
-          role: 'Communications & Program Manager',
-          email: 'lidia@creativemigration.org',
-        ),
-        const SizedBox(height: 32),
-        const _ContactPerson(
-          name: 'Korakot “Anji” Bartley',
-          role: 'Communications & Program Assistant',
-          email: 'anji@creativemigration.org',
+         const SizedBox(height: 48),
+        InkWell(
+          onTap: () => launchUrl(Uri.parse('mailto:your@email.com')),
+          child: const Text(
+            'info@creativemigration.org',
+            style: TextStyle(
+              color: CcatColors.textPrimary,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       ],
     );

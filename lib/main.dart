@@ -1135,7 +1135,7 @@ class SiteFooter extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'CREATIVES FOR CLIMATE ACTION',
+          'CREATIVES FOR CLIMATE ACTION - THAILAND',
           style: TextStyle(
             color: CcatColors.purple,
             fontSize: 18,
