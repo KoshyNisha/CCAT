@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'main.dart';
 
+const Color _eventsPurple = Color(0xFF4F1964);
+const Color _eventsPurpleLight = Color(0xFFE9D8F0);
+const Color _eventsPurpleDark = Color(0xFF32103F);
+
 class EventsPage extends StatefulWidget {
   const EventsPage({
     required this.isEnglish,
@@ -50,6 +54,7 @@ class _EventsPageState extends State<EventsPage> {
     final gridEvents = filteredEvents.where((e) => e != featuredEvent).toList();
 
     return Scaffold(
+      backgroundColor: const Color(0xFFFAF6FC),
       body: SafeArea(
         child: Column(
           children: [
@@ -137,7 +142,7 @@ class PageIntroduction extends StatelessWidget {
           const Text(
             'CCAT / PROGRAMMING',
             style: TextStyle(
-              color: CcatColors.green,
+              color: _eventsPurple,
               fontSize: 13,
               fontWeight: FontWeight.w800,
               letterSpacing: 2.1,
@@ -147,7 +152,7 @@ class PageIntroduction extends StatelessWidget {
           Text(
               'Events & Gatherings',
               style: TextStyle(
-              color: CcatColors.textPrimary,
+              color: _eventsPurple,
               fontSize: isNarrow ? 34 : 48,
               height: 1.05,
               fontWeight: FontWeight.w400,
@@ -160,7 +165,7 @@ class PageIntroduction extends StatelessWidget {
             child: const Text(
               'Discover international summits, local symposia, workshops, and collaborative hubs bringing together creative leaders, policymakers, and climate advocates.',
               style: TextStyle(
-                color: CcatColors.textMuted,
+                color: Color(0xFF514759),
                 fontSize: 17,
                 height: 1.55,
               ),
@@ -191,7 +196,7 @@ class EventFilters extends StatelessWidget {
         runSpacing: 12,
         children: EventFilter.values.map((filter) {
           final isSelected = selected == filter;
-          final accentColor = filter.accent;
+          final accentColor = _eventsPurple;
 
           return Semantics(
             button: true,
@@ -234,7 +239,7 @@ class EventFilters extends StatelessWidget {
                     return Colors.white;
                   }
                   if (states.contains(WidgetState.hovered)) {
-                    return const Color(0xFF111111);
+                    return Colors.white;
                   }
                   return accentColor;
                 }),
@@ -277,8 +282,8 @@ class FeaturedEventCard extends StatelessWidget {
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: CcatColors.surface,
-          border: Border.all(color: CcatColors.border),
+          color: Colors.white,
+          border: Border.all(color: _eventsPurpleLight),
           borderRadius: BorderRadius.circular(12),
         ),
         child: isNarrow
@@ -327,7 +332,7 @@ class FeaturedEventCard extends StatelessWidget {
                 Text(
                   item.dateText!,
                   style: const TextStyle(
-                    color: CcatColors.textMuted,
+                    color: Color(0xFF514759),
                     fontSize: 13,
                   ),
                 ),
@@ -337,7 +342,7 @@ class FeaturedEventCard extends StatelessWidget {
           Text(
             item.title,
             style: const TextStyle(
-              color: CcatColors.textPrimary,
+              color: _eventsPurple,
               fontSize: 32,
               height: 1.15,
               fontWeight: FontWeight.w500,
@@ -348,7 +353,7 @@ class FeaturedEventCard extends StatelessWidget {
           Text(
             item.description,
             style: const TextStyle(
-              color: CcatColors.textMuted,
+              color: Color(0xFF514759),
               fontSize: 15,
               height: 1.5,
             ),
@@ -359,12 +364,8 @@ class FeaturedEventCard extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: onSelect,
               style: ElevatedButton.styleFrom(
-                backgroundColor: item.accent,
-                foregroundColor:
-                    (item.accent == CcatColors.gold ||
-                        item.accent == CcatColors.green)
-                    ? CcatColors.textPrimary
-                    : Colors.white,
+                backgroundColor: _eventsPurple,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 16,
@@ -478,8 +479,8 @@ class EventCard extends StatelessWidget {
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: CcatColors.surface,
-          border: Border.all(color: CcatColors.border),
+          color: Colors.white,
+          border: Border.all(color: _eventsPurpleLight),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Column(
@@ -511,7 +512,7 @@ class EventCard extends StatelessWidget {
                               Text(
                                 item.dateText!,
                                 style: const TextStyle(
-                                  color: CcatColors.textMuted,
+                                  color: Color(0xFF514759),
                                   fontSize: 12,
                                 ),
                               ),
@@ -521,7 +522,7 @@ class EventCard extends StatelessWidget {
                         Text(
                           item.title,
                           style: const TextStyle(
-                            color: CcatColors.textPrimary,
+                            color: _eventsPurple,
                             fontSize: 22,
                             height: 1.18,
                             fontWeight: FontWeight.w500,
@@ -533,7 +534,7 @@ class EventCard extends StatelessWidget {
                           Text(
                             item.subtitle!,
                             style: const TextStyle(
-                              color: CcatColors.cyan,
+                              color: _eventsPurple,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
@@ -543,7 +544,7 @@ class EventCard extends StatelessWidget {
                         Text(
                           item.description,
                           style: const TextStyle(
-                            color: CcatColors.textMuted,
+                            color: Color(0xFF514759),
                             fontSize: 14,
                             height: 1.45,
                           ),
@@ -557,7 +558,7 @@ class EventCard extends StatelessWidget {
                         child: TextButton(
                           onPressed: onSelect,
                           style: TextButton.styleFrom(
-                            foregroundColor: item.accent,
+                            foregroundColor: _eventsPurple,
                             padding: EdgeInsets.zero,
                             textStyle: const TextStyle(
                               fontSize: 13,
@@ -599,7 +600,7 @@ class VisualBanner extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [item.accent.withValues(alpha: .9), CcatColors.visualShade],
+          colors: [_eventsPurple, _eventsPurpleDark],
         ),
       ),
       child: Padding(
@@ -609,12 +610,12 @@ class VisualBanner extends StatelessWidget {
           child: Semantics(
             label: 'Tag: ${item.visualLabel}',
             child: Container(
-              color: CcatColors.textPrimary,
+              color: _eventsPurpleDark,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               child: Text(
                 item.visualLabel,
                 style: const TextStyle(
-                  color: CcatColors.background,
+                  color: Colors.white,
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   letterSpacing: .7,
@@ -654,14 +655,14 @@ class StatusBadge extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.15),
+          color: _eventsPurpleLight,
           borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: accent, width: 1),
+          border: Border.all(color: _eventsPurple, width: 1),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: accent,
+            color: _eventsPurple,
             fontSize: 10,
             fontWeight: FontWeight.w800,
             letterSpacing: .5,
