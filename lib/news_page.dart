@@ -418,6 +418,7 @@ class _FeaturedStoryDetails extends StatelessWidget {
   }
 }
 
+        
 class _NewsGrid extends StatelessWidget {
   const _NewsGrid({required this.stories, required this.onStorySelected});
 
@@ -431,15 +432,15 @@ class _NewsGrid extends StatelessWidget {
         final columns = constraints.maxWidth >= 1050
             ? 4
             : constraints.maxWidth >= 620
-            ? 2
-            : 1;
+                ? 2
+                : 1;
+
         final gap = 18.0;
         final cardWidth =
             (constraints.maxWidth - (columns - 1) * gap) / columns;
+
         final textScale = MediaQuery.textScalerOf(context).scale(1);
-        // Leave enough room for wrapped titles and excerpts at phone widths,
-        // including the larger text scale used by accessibility settings.
-        final cardHeight = (cardWidth / 1.9 + 530) * textScale;
+        final cardHeight = (cardWidth / 1.9 + 320) * textScale;
 
         return Wrap(
           alignment: WrapAlignment.center,

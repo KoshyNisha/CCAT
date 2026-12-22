@@ -391,7 +391,7 @@ class ResourceFilters extends StatelessWidget {
              labelStyle: TextStyle(
                color: selected == filter
                    ? CcatColors.textPrimary
-                   : filter.accent,
+                   : CcatColors.green,
                fontWeight: FontWeight.w600,
                fontSize: 13,
              ),
@@ -491,7 +491,7 @@ class ResourceCard extends StatelessWidget {
                Text(
                  item.eyebrow,
                  style: TextStyle(
-                   color: item.accent,
+                   color: CcatColors.green,
                    fontSize: 11,
                    fontWeight: FontWeight.w800,
                    letterSpacing: .5,
@@ -655,7 +655,7 @@ class DownloadButton extends StatelessWidget {
      onPressed: () {},
      style: OutlinedButton.styleFrom(
        backgroundColor: outlined ? Colors.transparent : accent,
-       foregroundColor: outlined ? accent : CcatColors.background,
+       foregroundColor: outlined ? CcatColors.green : CcatColors.textPrimary,
        side: BorderSide(color: accent),
        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
@@ -678,7 +678,7 @@ class RecordingAction extends StatelessWidget {
    return TextButton.icon(
      onPressed: () {},
      style: TextButton.styleFrom(
-       foregroundColor: item.accent,
+       foregroundColor: CcatColors.green,
        padding: EdgeInsets.zero,
        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
      ),
@@ -808,7 +808,7 @@ enum ResourceType { publication, recording }
 
 
 enum ResourceFilter {
- all('All Resources', CcatColors.textPrimary),
+ all('All Resources', CcatColors.coral),
  publications('Publications & Toolkits 3', CcatColors.green),
  recordings('Video Recordings 4', CcatColors.coral);
 
@@ -925,18 +925,16 @@ const resourceItems = <ResourceItem>[
 
 abstract final class CcatColors {
  static const background = Color(0xFFFFFFFF);
- static const surface = Color(0xFFF1F1F1);
- static const selectedChip = Color(0xFFF1F2F8);
- static const visualShade = Color(0xFF18191B);
- static const border = Color(0xFF383838);
+ static const surface = Color(0xFFFFF7F3);
+ static const selectedChip = Color(0xFFFBE2D8);
+ static const visualShade = Color(0xFF87351F);
+ static const border = Color(0xFFE8C4B7);
  static const textPrimary = Color(0xFF111111);
  static const textMuted = Color(0xFF5F5F5F);
- static const gold = Color(0xFFE6A530);
- static const green = Color(0xFF55C86A);
- static const cyan = Color(0xFF50B2D0);
- static const purple = Color(0xFF574CFF);
- static const coral = Color(0xFFEA704B);
- static const magenta = Color(0xFFD04C91);
+ static const gold = Color(0xFFE8623D);
+ static const green = Color(0xFFAD4227);
+ static const cyan = Color(0xFFAD4227);
+ static const purple = Color(0xFFAD4227);
+ static const coral = Color(0xFFE8623D);
+ static const magenta = Color(0xFFAD4227);
 }
-
-
